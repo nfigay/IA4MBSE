@@ -1,0 +1,33 @@
+#ia-editor-toolbar { background:#f7f9fc; border-bottom:1px solid #cbd4df; min-height:39px; }
+#ia-workbench {height:calc(100dvh - 122px); min-height:480px; width:100%;}
+#ia-workbench .w2ui-panel-content {overflow:auto;}
+#ia-graph-slot,#ia-side-slot {height:100%;min-height:0;}
+#ia-graph-slot .ia-graph-panel {height:100%; display:flex; flex-direction:column; min-height:0; margin:0; border:0; box-shadow:none;}
+#ia-graph-slot .ia-graph-panel #graph {height:auto !important;min-height:250px;flex:1;}
+#ia-side-slot .ia-sidebar {display:block; height:100%;overflow:auto;}
+#ia-side-slot .ia-sidebar .panel {margin:0 0 8px;}
+.ia-palette {padding:10px;display:flex;flex-direction:column;gap:6px;}
+.ia-palette h3 {font-size:14px;margin:3px 0 6px;}
+.ia-palette h4 {font-size:12px;margin:12px 0 3px;color:#294c6c;}
+.ia-warning {font-size:11px;background:#fff3d4;border:1px solid #e8cf84;padding:8px;line-height:1.4;}
+.ia-hint {font-size:12px;border-top:1px solid #d5dee7;padding-top:10px;line-height:1.4;}
+.ia-tool {display:block;text-align:left;background:#fff;border:1px solid #aebfce;border-radius:4px;padding:7px;cursor:pointer;}
+.ia-tool:hover {background:#e8f4fd;}
+.ia-tool.ia-active {background:#d9ecff;border-color:#377aa7;font-weight:600;}
+.ia-properties {padding:8px 14px;}
+.ia-properties h3 {font-size:13px;margin:2px 0 8px;}
+#ia-props {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px;}
+#ia-props[hidden] {display:none;}
+#ia-props label {display:flex;flex-direction:column;font-size:12px;gap:3px;}
+#ia-props input {width:100%;padding:5px;border:1px solid #bbc9d7;border-radius:3px;}
+.ia-property-actions {display:flex;align-items:end;gap:10px;}
+.ia-property-actions button {cursor:pointer;padding:7px;}
+#ia-property-message {font-size:12px;color:#9e3f16;margin-top:4px;}
+@media(max-width:850px){#ia-workbench{min-height:580px}#ia-props{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.ia-palette-fieldset{border:1px solid #d5dfe8;border-radius:4px;padding:7px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+.ia-palette-fieldset legend{font-weight:600;color:#294c6c;font-size:12px;padding:0 4px}
+.ia-palette-fieldset .ia-tool{min-height:64px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:11px}
+.ia-symbol svg{width:29px;height:29px;display:block;stroke:currentColor;fill:none;stroke-width:1.75}
+.ia-filter-label{display:grid;gap:4px;font-size:12px}
+.ia-filter-label input{padding:7px;max-width:100%;border:1px solid #b9c9d8}
