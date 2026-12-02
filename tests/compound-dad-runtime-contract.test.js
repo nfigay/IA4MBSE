@@ -15,7 +15,7 @@ test('les noeuds repliés ne sont pas exclus par leur classe', () => {
   assert.match(source, /dropSibling: /);
 });
 test('un seul moteur DaD, retour sur l interface et aucune mutation sémantique', () => {
-  assert.match(editor, /onFeedback\(text\) \{ setHint\(text\); \}/);
+  assert.match(editor, /onFeedback\(text, key, params\) \{ setHint\(text, key, params\); \}/);
   assert.doesNotMatch(source, /cy\.on\('grab'|cy\.on\('free'/);
   assert.doesNotMatch(source, /edgeType|composition/);
 });

@@ -1,0 +1,156 @@
+{
+  "app": {
+    "title": "IA4MBSE",
+    "subtitle": "Engineering workbench",
+    "language": "Language",
+    "localMode": "Local mode",
+    "browserMode": "Standalone browser mode"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "import": "Import",
+    "export": "Export",
+    "close": "Close",
+    "undo": "Undo",
+    "redo": "Redo"
+  },
+  "workbench": {
+    "palette": "Palette",
+    "graph": "Cytoscape editor",
+    "requirements": "Requirements and checks",
+    "properties": "Properties",
+    "fit": "Fit",
+    "layout": "Auto layout",
+    "selectionEmpty": "Select a node or relationship",
+    "selectedElement": "Element {{id}} selected"
+  },
+  "shell": {
+    "subtitle": "— Engineering workbench V0.1",
+    "description": "Compound graph • candidate requirements • deterministic checks",
+    "architecture": "Candidate architecture — Cytoscape visualization",
+    "reloadDemo": "Reload demo",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "graphWarning": "Cytoscape containers alone do not establish a semantic composition relationship. Example types are not normative UAF types.",
+    "requirements": "Candidate requirements",
+    "newRequirement": "New requirement (draft text)",
+    "requirementPlaceholder": "E.g. The system shall...",
+    "sourceReference": "Exact source reference",
+    "sourcePlaceholder": "Document, version, section...",
+    "addRequirement": "Add as candidate",
+    "selection": "Selection / properties",
+    "structuralChecks": "Structural checks",
+    "validationScope": "Checks IDs, types, edge endpoints and parent relationships. Does not check UAF compliance.",
+    "nodeService": "Node.js service",
+    "llmDisabled": "The LLM is disabled in this version: no key or document is transmitted."
+  },
+  "editor": {
+    "modelingPalette": "Modeling palette",
+    "profileWarning": "Candidate types for initial editing. Profile, symbols and UAF constraints have not yet been validated.",
+    "filterTools": "Filter tools",
+    "filterPlaceholder": "Family, type, name…",
+    "cancelTool": "Exit active tool",
+    "selectedProperties": "Selected element properties",
+    "label": "Label",
+    "nodeType": "Node type",
+    "relationshipType": "Relationship type",
+    "visualParent": "Visual container (parent ID)",
+    "sourceReference": "Source reference",
+    "deleteSelection": "Delete selection",
+    "addNode": "Add node",
+    "compoundGraph": "Compound graph",
+    "dragEnable": "Enable drag and drop",
+    "dragDisable": "Disable drag and drop",
+    "collapseSelected": "Collapse selection",
+    "expandSelected": "Expand selection",
+    "collapseAll": "Collapse all",
+    "expandAll": "Expand all",
+    "layoutMenu": "Layout options",
+    "fcoseAnimated": "Animated fCoSE",
+    "fcoseInstant": "Instant fCoSE"
+  },
+  "palette": {
+    "noMatch": "No matching tools."
+  },
+  "profiles": {
+    "ia4mbse-candidate-not-uaf": {
+      "groups": {
+        "elements": "Architecture elements",
+        "requirements": "Requirements",
+        "relations": "Relationships"
+      },
+      "nodes": {
+        "ArchitectureElement": "Generic element",
+        "Capability": "Capability (candidate)",
+        "Performer": "Performer (candidate)",
+        "Function": "Function (candidate)",
+        "Information": "Information (candidate)",
+        "Requirement": "Requirement (candidate)"
+      },
+      "edges": {
+        "association": "Association (candidate)",
+        "trace": "Trace (candidate)",
+        "composition": "Composition (candidate)",
+        "dependency": "Dependency (candidate)"
+      }
+    }
+  },
+  "feedback": {
+    "selectTool": "Select a tool to create an element.",
+    "containmentEntered": "Direct drag and drop: {{nodeId}} contained in {{parentId}}.",
+    "containmentExited": "Drag and drop: {{nodeId}} removed from its container.",
+    "containmentRejected": "Containment rejected: {{reason}}",
+    "dragRejected": "Drag and drop rejected: {{reason}}",
+    "typeHidden": "ArchiCG: elements of type “{{type}}” hidden in this view.",
+    "placeNode": "Click the graph to place “{{type}}”, or use “Add node”.",
+    "selectSourceTarget": "Click the source node, then the target node.",
+    "sourceSelected": "Source: {{id}} — select the target.",
+    "chooseType": "Choose a type in the adapted ArchiCG palette.",
+    "dragEnabled": "Drag and drop enabled: move a simple node into or out of a container.",
+    "dragDisabled": "Containment drag and drop disabled: free movement.",
+    "distinctNodes": "Choose two distinct nodes.",
+    "propertiesSaved": "Properties saved.",
+    "deleteChildrenFirst": "Delete the contained elements first."
+  },
+  "validation": {
+    "INVALID_COLLECTION": "Elements missing",
+    "MISSING_ID": "Element {{index}} has no identifier",
+    "DUPLICATE_ID": "Duplicate identifier: {{id}}",
+    "MISSING_EDGE_TYPE": "Missing edge type: {{id}}",
+    "INVALID_EDGE": "Incomplete edge: {{id}}",
+    "MISSING_NODE_TYPE": "Missing node type: {{id}}",
+    "MISSING_SOURCE": "Source not found: {{id}} → {{sourceId}}",
+    "MISSING_TARGET": "Target not found: {{id}} → {{targetId}}",
+    "MISSING_PARENT": "Parent not found: {{id}} → {{parentId}}",
+    "PARENT_CYCLE": "Parent cycle: {{id}}",
+    "noProblems": "✓ No structural problems detected",
+    "displayError": "Unable to display graph: {{reason}}"
+  },
+  "runtime": {
+    "source": "Source: {{source}}",
+    "sourceMissing": "not provided",
+    "statusMissing": "not qualified",
+    "statusCandidate": "candidate",
+    "diagnosticPending": "Diagnostic in progress…",
+    "serviceUnavailable": "Unavailable: {{reason}}",
+    "standaloneService": "Local service not connected (standalone browser mode)",
+    "importRejected": "Import rejected: {{reason}}",
+    "requirementTextRequired": "Requirement text is required",
+    "requirementSourceRequired": "Source reference is required",
+    "editorInitializationFailed": "Unable to initialize the W2UI editor: {{reason}}"
+  },
+  "dad": {
+    "moving": "Drag and drop: moving {{nodeId}}.",
+    "targetDetected": "Drag and drop: target {{targetId}} detected — release to contain.",
+    "parentMismatch": "Drag and drop: drop on {{targetId}} detected, but actual parent={{parentId}}. No forced modification.",
+    "rootMismatch": "Drag and drop: drop on {{targetId}} detected, but the node remains at root level. No forced modification.",
+    "unchanged": "Drag and drop unchanged: {{nodeId}}; target={{targetId}}.",
+    "unchangedNoTarget": "Drag and drop unchanged: {{nodeId}}; no target.",
+    "entered": "Drag and drop: {{nodeId}} visually contained in {{parentId}}.",
+    "exited": "Drag and drop: {{nodeId}} removed from its container.",
+    "enabled": "Drag and drop enabled: drop a simple node onto a node or into a container.",
+    "disabled": "Drag and drop disabled."
+  }
+}

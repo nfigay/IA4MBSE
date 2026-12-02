@@ -1,0 +1,156 @@
+{
+  "app": {
+    "title": "IA4MBSE",
+    "subtitle": "Atelier d’ingénierie",
+    "language": "Langue",
+    "localMode": "Mode local",
+    "browserMode": "Mode navigateur autonome"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "import": "Importer",
+    "export": "Exporter",
+    "close": "Fermer",
+    "undo": "Annuler",
+    "redo": "Rétablir"
+  },
+  "workbench": {
+    "palette": "Palette",
+    "graph": "Éditeur Cytoscape",
+    "requirements": "Exigences et contrôles",
+    "properties": "Propriétés",
+    "fit": "Cadrer",
+    "layout": "Réorganiser",
+    "selectionEmpty": "Sélectionner un nœud ou une relation",
+    "selectedElement": "Élément {{id}} sélectionné"
+  },
+  "shell": {
+    "subtitle": "— Atelier d’ingénierie V0.1",
+    "description": "Graphe composite • exigences candidates • contrôles déterministes",
+    "architecture": "Architecture candidate — visualisation Cytoscape",
+    "reloadDemo": "Recharger la démo",
+    "exportJson": "Exporter JSON",
+    "importJson": "Importer JSON",
+    "graphWarning": "Les conteneurs Cytoscape ne prouvent pas à eux seuls une relation métier de composition. Types d'exemple non normatifs UAF.",
+    "requirements": "Exigences candidates",
+    "newRequirement": "Nouvelle exigence (texte de travail)",
+    "requirementPlaceholder": "Ex. Le système doit...",
+    "sourceReference": "Référence source exacte",
+    "sourcePlaceholder": "Document, version, section...",
+    "addRequirement": "Ajouter comme candidate",
+    "selection": "Sélection / propriétés",
+    "structuralChecks": "Contrôles structurels",
+    "validationScope": "Vérifie IDs, types, extrémités d'arcs et parenté. Ne vérifie pas la conformité UAF.",
+    "nodeService": "Service Node.js",
+    "llmDisabled": "Le LLM est désactivé dans cette version : aucune clé ni document transmis."
+  },
+  "editor": {
+    "modelingPalette": "Palette de modélisation",
+    "profileWarning": "Types candidats pour amorcer l’édition. Profil, symboles et contraintes UAF non encore validés.",
+    "filterTools": "Filtrer les outils",
+    "filterPlaceholder": "Famille, type, nom…",
+    "cancelTool": "Quitter l’outil actif",
+    "selectedProperties": "Propriétés de l’élément sélectionné",
+    "label": "Libellé",
+    "nodeType": "Type de nœud",
+    "relationshipType": "Type de relation",
+    "visualParent": "Conteneur visuel (ID parent)",
+    "sourceReference": "Référence source",
+    "deleteSelection": "Supprimer sélection",
+    "addNode": "Ajouter un nœud",
+    "compoundGraph": "Graphe composite",
+    "dragEnable": "Activer glisser-déposer",
+    "dragDisable": "Désactiver glisser-déposer",
+    "collapseSelected": "Replier sélection",
+    "expandSelected": "Déplier sélection",
+    "collapseAll": "Tout replier",
+    "expandAll": "Tout déplier",
+    "layoutMenu": "Disposition",
+    "fcoseAnimated": "fCoSE animé",
+    "fcoseInstant": "fCoSE sans animation"
+  },
+  "palette": {
+    "noMatch": "Aucun outil correspondant."
+  },
+  "profiles": {
+    "ia4mbse-candidate-not-uaf": {
+      "groups": {
+        "elements": "Éléments d’architecture",
+        "requirements": "Exigences",
+        "relations": "Relations"
+      },
+      "nodes": {
+        "ArchitectureElement": "Élément générique",
+        "Capability": "Capacité (candidate)",
+        "Performer": "Performer (candidat)",
+        "Function": "Fonction (candidate)",
+        "Information": "Information (candidate)",
+        "Requirement": "Exigence (candidate)"
+      },
+      "edges": {
+        "association": "Association (candidate)",
+        "trace": "Traçabilité (candidate)",
+        "composition": "Composition (candidate)",
+        "dependency": "Dépendance (candidate)"
+      }
+    }
+  },
+  "feedback": {
+    "selectTool": "Sélectionner un outil pour créer un élément.",
+    "containmentEntered": "DaD direct : {{nodeId}} contenu dans {{parentId}}.",
+    "containmentExited": "DaD : {{nodeId}} sorti de son conteneur.",
+    "containmentRejected": "DaD refusé : {{reason}}",
+    "dragRejected": "Glisser-déposer refusé : {{reason}}",
+    "typeHidden": "ArchiCG : éléments de type « {{type}} » masqués dans cette vue.",
+    "placeNode": "Cliquez dans le graphe pour positionner « {{type}} », ou utilisez « Ajouter un nœud ».",
+    "selectSourceTarget": "Cliquez le nœud source, puis le nœud cible.",
+    "sourceSelected": "Source : {{id}} — sélectionner la cible.",
+    "chooseType": "Choisir un type dans la palette ArchiCG adaptée.",
+    "dragEnabled": "Glisser-déposer activé : déplacer un nœud simple dans un conteneur ou hors de celui-ci.",
+    "dragDisabled": "Glisser-déposer de contenance désactivé : déplacement libre.",
+    "distinctNodes": "Choisir deux nœuds distincts.",
+    "propertiesSaved": "Propriétés enregistrées.",
+    "deleteChildrenFirst": "Supprimer d’abord les éléments contenus."
+  },
+  "validation": {
+    "INVALID_COLLECTION": "Éléments absents",
+    "MISSING_ID": "Élément {{index}} sans identifiant",
+    "DUPLICATE_ID": "Identifiant dupliqué : {{id}}",
+    "MISSING_EDGE_TYPE": "Type d’arc absent : {{id}}",
+    "INVALID_EDGE": "Arc incomplet : {{id}}",
+    "MISSING_NODE_TYPE": "Type de nœud absent : {{id}}",
+    "MISSING_SOURCE": "Source introuvable : {{id}} → {{sourceId}}",
+    "MISSING_TARGET": "Cible introuvable : {{id}} → {{targetId}}",
+    "MISSING_PARENT": "Parent introuvable : {{id}} → {{parentId}}",
+    "PARENT_CYCLE": "Cycle de parenté : {{id}}",
+    "noProblems": "✓ Aucun problème structurel détecté",
+    "displayError": "Affichage impossible : {{reason}}"
+  },
+  "runtime": {
+    "source": "Source : {{source}}",
+    "sourceMissing": "non renseignée",
+    "statusMissing": "non qualifié",
+    "statusCandidate": "candidate",
+    "diagnosticPending": "Diagnostic en cours…",
+    "serviceUnavailable": "Indisponible : {{reason}}",
+    "standaloneService": "Service local non connecté (mode navigateur autonome)",
+    "importRejected": "Import refusé : {{reason}}",
+    "requirementTextRequired": "Texte requis",
+    "requirementSourceRequired": "Référence source requise",
+    "editorInitializationFailed": "Initialisation éditeur W2UI impossible : {{reason}}"
+  },
+  "dad": {
+    "moving": "DaD : déplacement de {{nodeId}} en cours.",
+    "targetDetected": "DaD : cible détectée {{targetId}} — relâcher pour contenir.",
+    "parentMismatch": "DaD : dépôt sur {{targetId}} détecté, mais parent réel={{parentId}}. Aucune modification forcée.",
+    "rootMismatch": "DaD : dépôt sur {{targetId}} détecté, mais le nœud reste à la racine. Aucune modification forcée.",
+    "unchanged": "DaD sans changement : {{nodeId}} ; cible={{targetId}}.",
+    "unchangedNoTarget": "DaD sans changement : {{nodeId}} ; aucune cible.",
+    "entered": "DaD : {{nodeId}} contenu visuellement dans {{parentId}}.",
+    "exited": "DaD : {{nodeId}} sorti de son conteneur.",
+    "enabled": "DaD actif : déposer un nœud simple sur un nœud ou dans un conteneur.",
+    "disabled": "DaD désactivé."
+  }
+}

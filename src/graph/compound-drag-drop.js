@@ -34,7 +34,9 @@ export function installCompoundDragDrop(cy, { getElements, onReparent, onReject,
   };
   const originalParents = new Map();
   const pending = new Set();
-  const report = text => { if (!destroyed) onFeedback?.(text); };
+  const report = (text, key, params = {}) => {
+    if (!destroyed) onFeedback?.(text, key, params);
+  };
   const canonicalParent = id => {
     const item = getElements().find(e => e?.data?.id === id);
     return item?.data?.parent || null;
@@ -73,14 +75,22 @@ export function installCompoundDragDrop(cy, { getElements, onReparent, onReject,
     const id = event.target.id();
     traceEvent('cdndgrab', {node:id, parent:event.target.parent().id() || null});
     originalParents.set(id, canonicalParent(id));
-    report('DaD : déplacement de ' + id + ' en cours.');
+    report(
+      'DaD : déplacement de ' + id + ' en cours.',
+      'dad.moving',
+      {nodeId: id}
+    );
   };
   const onOver = (event, target, sibling) => {
     const candidate = sibling?.nonempty?.() ? sibling : target;
     traceEvent('cdndover', {grabbed:event.target.id(), target:target?.id?.() || null,
       sibling:sibling?.id?.() || null});
     if (candidate?.nonempty?.()) {
-      report('DaD : cible détectée ' + candidate.id() + ' — relâcher pour contenir.');
+      report(
+        'DaD : cible détectée ' + candidate.id() + ' — relâcher pour contenir.',
+        'dad.targetDetected',
+        {targetId: candidate.id()}
+      );
     }
   };
   const onDrop = (event, dropTarget, dropSibling) => {
@@ -104,17 +114,31 @@ export function installCompoundDragDrop(cy, { getElements, onReparent, onReject,
         const after = node.parent().id() || null;
         traceEvent('parent-after-plugin', {grabbed:id, before, after});
         if (hoveredSiblingId && after !== hoveredSiblingId) {
-          report('DaD : dépôt sur ' + hoveredSiblingId + ' détecté, mais parent réel=' + (after || '(racine)') + '. Aucune modification forcée.');
+          report(
+            'DaD : dépôt sur ' + hoveredSiblingId + ' détecté, mais parent réel=' + (after || '(racine)') + '. Aucune modification forcée.',
+            after ? 'dad.parentMismatch' : 'dad.rootMismatch',
+            {targetId: hoveredSiblingId, parentId: after}
+          );
         }
         if (after === before) {
-          report('DaD sans changement : ' + id + '; cible=' + (hoveredSiblingId || dropTargetId || '(aucune)') + '.');
+          report(
+            'DaD sans changement : ' + id + '; cible=' + (hoveredSiblingId || dropTargetId || '(aucune)') + '.',
+            hoveredSiblingId || dropTargetId
+              ? 'dad.unchanged'
+              : 'dad.unchangedNoTarget',
+            {nodeId: id, targetId: hoveredSiblingId || dropTargetId}
+          );
           return;
         }
         // L'extension a déjà effectué la modification visuelle : pas de .move() ici.
         onReparent({ nodeId:id, parentId:after, previousParentId:before });
-        report(after
-          ? 'DaD : ' + id + ' contenu visuellement dans ' + after + '.'
-          : 'DaD : ' + id + ' sorti de son conteneur.');
+        report(
+          after
+            ? 'DaD : ' + id + ' contenu visuellement dans ' + after + '.'
+            : 'DaD : ' + id + ' sorti de son conteneur.',
+          after ? 'dad.entered' : 'dad.exited',
+          {nodeId: id, parentId: after}
+        );
       } catch(error) {
         onReject?.(error);
       }
@@ -130,8 +154,11 @@ export function installCompoundDragDrop(cy, { getElements, onReparent, onReject,
   ]).update();
 
   return Object.freeze({
-    enable() { enabled=true; cdnd.enable(); report('DaD actif : déposer un nœud simple sur un nœud ou dans un conteneur.'); },
-    disable() { enabled=false; cdnd.disable(); originalParents.clear(); report('DaD désactivé.'); },
+    enable() { enabled=true; cdnd.enable(); report(
+      'DaD actif : déposer un nœud simple sur un nœud ou dans un conteneur.',
+      'dad.enabled'
+    ); },
+    disable() { enabled=false; cdnd.disable(); originalParents.clear(); report('DaD désactivé.', 'dad.disabled'); },
     isEnabled() { return enabled; },
     destroy() {
       destroyed=true;

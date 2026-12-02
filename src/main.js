@@ -1,4 +1,13 @@
 import './ui/styles.css';
+import { mountLanguageControls } from './ui/language-controls.js';
+import { t, onLanguageChanged } from './i18n/index.js';
+import { formatFinding, formatFindings } from './i18n/format-finding.js';
+import { createLocalizedMessage } from './i18n/localized-message.js';
+import {
+  formatRequirementDetail,
+  formatServiceInfo,
+  formatRequirementError
+} from './i18n/shell-presentation.js';
 import { demoElements } from './model/demo.js';
 import { normalizeElements } from './model/import.js';
 import { validateElements } from './model/validate.js';
@@ -8,9 +17,9 @@ import { checkLocalService } from './api/local-service.js';
 
 const app = document.querySelector('#app');
 app.innerHTML = `
-<header><div><h1>IA4MBSE <small>— Engineering workbench V0.1</small></h1><small>Graphe composite • exigences candidates • contrôles déterministes</small></div><div id="mode" class="small"></div></header>
-<main><section class="panel"><h2>Architecture candidate — visualisation Cytoscape</h2><div class="toolbar"><button id="demo">Recharger la démo</button><button id="fit">Cadrer</button><button id="layout">Réorganiser</button><button id="export">Exporter JSON</button><label class="filelike" for="import">Importer JSON</label><input id="import" type="file" accept=".json,application/json" style="display:none"/></div><div id="graph"></div><footer>Les conteneurs Cytoscape ne prouvent pas à eux seuls une relation métier de composition. Types d'exemple non normatifs UAF.</footer></section>
-<div class="side"><section class="panel"><h2>Exigences candidates</h2><div class="body"><ul id="requirements"></ul><form id="add"><label for="req-label">Nouvelle exigence (texte de travail)</label><input id="req-label" required placeholder="Ex. Le système doit..."/><label for="req-source">Référence source exacte</label><input id="req-source" required placeholder="Document, version, section..."/><button type="submit">Ajouter comme candidate</button></form></div></section><section class="panel"><h2>Sélection / propriétés</h2><div class="body"><pre id="selected" class="status">Sélectionner un nœud ou un arc</pre></div></section><section class="panel"><h2>Contrôles structurels</h2><div class="body"><div id="findings" class="status"></div><p class="small">Vérifie IDs, types, extrémités d'arcs et parenté. Ne vérifie pas la conformité UAF.</p></div></section><section class="panel"><h2>Service Node.js</h2><div class="body"><div id="service" class="status">Diagnostic en cours...</div><p class="small">Le LLM est désactivé dans cette version : aucune clé ni document transmis.</p></div></section></div></main>`;
+<header><div><h1>IA4MBSE <small data-i18n="shell.subtitle">— Engineering workbench V0.1</small></h1><small data-i18n="shell.description">Graphe composite • exigences candidates • contrôles déterministes</small></div><div id="mode" class="small"></div></header>
+<main><section class="panel"><h2 data-i18n="shell.architecture">Architecture candidate — visualisation Cytoscape</h2><div class="toolbar"><button id="demo" data-i18n="shell.reloadDemo">Recharger la démo</button><button id="fit" data-i18n="workbench.fit">Cadrer</button><button id="layout" data-i18n="workbench.layout">Réorganiser</button><button id="export" data-i18n="shell.exportJson">Exporter JSON</button><label class="filelike" for="import" data-i18n="shell.importJson">Importer JSON</label><input id="import" type="file" accept=".json,application/json" style="display:none"/></div><div id="graph"></div><footer data-i18n="shell.graphWarning">Les conteneurs Cytoscape ne prouvent pas à eux seuls une relation métier de composition. Types d'exemple non normatifs UAF.</footer></section>
+<div class="side"><section class="panel"><h2 data-i18n="shell.requirements">Exigences candidates</h2><div class="body"><ul id="requirements"></ul><form id="add"><label for="req-label" data-i18n="shell.newRequirement">Nouvelle exigence (texte de travail)</label><input id="req-label" required placeholder="Ex. Le système doit..." data-i18n-placeholder="shell.requirementPlaceholder"/><label for="req-source" data-i18n="shell.sourceReference">Référence source exacte</label><input id="req-source" required placeholder="Document, version, section..." data-i18n-placeholder="shell.sourcePlaceholder"/><button type="submit" data-i18n="shell.addRequirement">Ajouter comme candidate</button></form></div></section><section class="panel"><h2 data-i18n="shell.selection">Sélection / propriétés</h2><div class="body"><pre id="selected" class="status">Sélectionner un nœud ou un arc</pre></div></section><section class="panel"><h2 data-i18n="shell.structuralChecks">Contrôles structurels</h2><div class="body"><div id="findings" class="status"></div><p class="small" data-i18n="shell.validationScope">Vérifie IDs, types, extrémités d'arcs et parenté. Ne vérifie pas la conformité UAF.</p></div></section><section class="panel"><h2 data-i18n="shell.nodeService">Service Node.js</h2><div class="body"><div id="service" class="status">Diagnostic en cours...</div><p class="small" data-i18n="shell.llmDisabled">Le LLM est désactivé dans cette version : aucune clé ni document transmis.</p></div></section></div></main>`;
 const $ = selector => document.querySelector(selector);
 
 function inspectGraphData(data) {
@@ -41,22 +50,104 @@ function inspectGraphData(data) {
 }
 
 let elements = structuredClone(demoElements);
-let cy = createGraph($('#graph'), elements, data => { $('#selected').textContent = data ? inspectGraphData(data) : 'Sélectionner un nœud ou un arc'; });
+// IA4MBSE_MAC_I18N_11C2
+const selectionMessage = createLocalizedMessage($('#selected'), t);
+const serviceMessage = createLocalizedMessage($('#service'), t);
+
+let serviceInfo = null;
+
+selectionMessage.set(
+  'workbench.selectionEmpty',
+  {},
+  'Sélectionner un nœud ou un arc'
+);
+
+serviceMessage.set(
+  'runtime.diagnosticPending',
+  {},
+  'Diagnostic en cours...'
+);
+
+let cy = createGraph($('#graph'), elements, data => {
+  if (data) {
+    selectionMessage.setRaw(inspectGraphData(data));
+  } else {
+    selectionMessage.set('workbench.selectionEmpty');
+  }
+});
+// IA4MBSE_MAC_I18N_11B
+let displayedFindings = [];
+let graphDisplayError = null;
+
+function renderStructuralFindings() {
+  const text = displayedFindings.length
+    ? displayedFindings.map(p => formatFinding(p, t)).join('\n')
+    : t('validation.noProblems', {
+        defaultValue: '✓ Aucun problème structurel détecté'
+      });
+
+  $('#findings').textContent = text;
+
+  if (graphDisplayError !== null) {
+    $('#findings').textContent += '\n' + t(
+      'validation.displayError',
+      {
+        reason: graphDisplayError,
+        defaultValue: 'Affichage impossible : ' + graphDisplayError
+      }
+    );
+  }
+}
+
+onLanguageChanged(renderStructuralFindings);
+
+function renderRequirements() {
+    const reqs = listRequirements(elements);
+
+    $('#requirements').replaceChildren();
+
+    for (const r of reqs) {
+      const li = document.createElement('li');
+
+      const strong = document.createElement('strong');
+      strong.textContent = r.label;
+
+      const detail = document.createElement('div');
+      detail.className = 'small';
+      detail.textContent = formatRequirementDetail(r, t);
+
+      li.append(strong, detail);
+      $('#requirements').append(li);
+    }
+  }
+
+function renderShellLanguage() {
+  selectionMessage.render();
+
+  if (serviceInfo !== null) {
+    serviceMessage.setRaw(formatServiceInfo(serviceInfo, t));
+  } else {
+    serviceMessage.render();
+  }
+
+  renderRequirements();
+}
+
+onLanguageChanged(renderShellLanguage);
+
 function refresh({layout = true} = {}) {
   const problems = validateElements(elements);
-  $('#findings').textContent = problems.length ? problems.map(p => `[${p.code}] ${p.message}`).join('\n') : '✓ Aucun problème structurel détecté';
-  const reqs = listRequirements(elements);
-  $('#requirements').replaceChildren();
-  for (const r of reqs) {
-    const li = document.createElement('li');
-    const strong = document.createElement('strong'); strong.textContent = r.label;
-    const detail = document.createElement('div'); detail.className = 'small'; detail.textContent = `Source : ${r.sourceRef || 'non renseignée'} · ${r.status || 'non qualifié'}`;
-    li.append(strong, detail); $('#requirements').append(li);
-  }
+  displayedFindings = problems;
+  graphDisplayError = null;
+  renderStructuralFindings();
+  renderRequirements();
   cy.elements().remove();
   // Cytoscape rejette les graphes structurellement invalides : on conserve le signal sans planter l'UI.
   try { cy.add(elements); if (layout) cy.layout({ name: 'breadthfirst', directed: true, padding: 40 }).run(); else cy.fit(undefined, 30); }
-  catch (error) { $('#findings').textContent += `\nAffichage impossible : ${error.message}`; }
+  catch (error) {
+    graphDisplayError = error.message;
+    renderStructuralFindings();
+  }
 }
 $('#demo').addEventListener('click', () => { elements = structuredClone(demoElements); refresh(); });
 $('#fit').addEventListener('click', () => cy.fit(undefined, 35));
@@ -72,9 +163,20 @@ $('#import').addEventListener('change', async event => {
   try {
     const candidate = normalizeElements(JSON.parse(await file.text()));
     const problems = validateElements(candidate);
-    if (problems.length) throw new Error(problems.map(p => p.message).join('; '));
+    if (problems.length) {
+      alert(t('runtime.importRejected', {
+        reason: formatFindings(problems, t, '; '),
+        defaultValue: 'Import refusé'
+      }));
+      return;
+    }
     elements = candidate; refresh();
-  } catch (error) { alert(`Import refusé : ${error.message}`); }
+  } catch (error) {
+    alert(t('runtime.importRejected', {
+      reason: error.message,
+      defaultValue: 'Import refusé : ' + error.message
+    }));
+  }
   finally { event.target.value = ''; }
 });
 $('#add').addEventListener('submit', event => {
@@ -82,13 +184,40 @@ $('#add').addEventListener('submit', event => {
   try {
     elements = addCandidateRequirement(elements, {label: $('#req-label').value, sourceRef: $('#req-source').value});
     $('#add').reset(); refresh();
-  } catch (error) { alert(error.message); }
+  } catch (error) {
+    alert(formatRequirementError(error, t));
+  }
 });
 $('#mode').textContent = location.port === '8787' ? 'Mode local' : 'Mode navigateur autonome';
-checkLocalService().then(info => { $('#service').textContent = JSON.stringify(info, null, 2); }).catch(error => { $('#service').textContent = `Indisponible : ${error.message}`; });
+checkLocalService()
+  .then(info => {
+    serviceInfo = info;
+    serviceMessage.setRaw(formatServiceInfo(info, t));
+  })
+  .catch(error => {
+    serviceInfo = null;
+
+    serviceMessage.set(
+      'runtime.serviceUnavailable',
+      {reason: error.message},
+      'Indisponible : ' + error.message
+    );
+  });
 refresh();
+
+// IA4MBSE_MAC_I18N_08
+$('#mode').dataset.i18n = location.port === '8787'
+  ? 'app.localMode'
+  : 'app.browserMode';
+
+mountLanguageControls(app).catch(error => {
+  console.error('IA4MBSE i18n initialization failed', error);
+});
 
 // IA4MBSE_MAC21_ARCHICG_PALETTE
 import('./ui/editor-workbench.js').then(({mountEditorWorkbench}) => {
   mountEditorWorkbench({ app, cy, getElements: () => elements, setElements: next => { elements = next; refresh({layout:false}); }, setModelElements: next => { elements = next; }, validateElements });
-}).catch(error => { console.error('IA4MBSE editor initialization failed', error); alert('Initialisation éditeur w2ui impossible : ' + error.message); });
+}).catch(error => { console.error('IA4MBSE editor initialization failed', error); alert(t('runtime.editorInitializationFailed', {
+    reason: error.message,
+    defaultValue: 'Initialisation éditeur w2ui impossible : ' + error.message
+  })); });
